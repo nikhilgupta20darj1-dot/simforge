@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Run outputs
+results/
+*.npz
+# Local databases and secrets
+*.db
+.env

@@ -1,0 +1,13 @@
+# A brake-disc-like steel plate: one edge heated to 300 degC by the pad,
+# the other edges held at ambient. How far does the heat spread?
+name: brake-disc-cooling
+solver: heat2d
+cores: 4
+params:
+  plate_size_mm: 120
+  grid: 200x200
+  material: steel
+  initial_temp_c: 25
+  edge_temp_c: {left: 300, right: 25, top: 25, bottom: 25}
+  time_steps: 20000
+outputs: [heatmap.png, temps.csv, summary.json]
