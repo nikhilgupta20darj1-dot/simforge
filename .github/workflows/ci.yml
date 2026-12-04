@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  solver:
+    name: heat2d solver tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Open MPI
+        run: sudo apt-get update && sudo apt-get install -y openmpi-bin libopenmpi-dev
+      - name: Install Python packages
+        run: pip install -r workloads/heat2d/requirements.txt
+      - name: Unit tests
+        run: python -m pytest -q workloads/heat2d/tests
+      - name: MPI smoke test (2 ranks)
+        working-directory: workloads/heat2d
+        run: mpirun -n 2 --oversubscribe python heat2d.py --spec examples/brake-disc.yaml --out results/ci
+
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python packages
+        run: pip install -r services/api/requirements-dev.txt
+      - name: Unit tests
+        run: python -m pytest -q services/api/tests
+
+  image:
+    name: Build API image
+    runs-on: ubuntu-latest
+    needs: [api]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker build
+        run: docker build -t simforge-api:${{ github.sha }} services/api
