@@ -1,0 +1,1 @@
+/shared 192.168.56.0/24(rw,sync,no_subtree_check,root_squash)
